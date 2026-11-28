@@ -27,6 +27,34 @@ export default function robots(): MetadataRoute.Robots {
         allow: ["/", "/api/og"],
         disallow: ["/dashboard", "/api/", "/r/", "/p$", "/pin", "/s/", "/login", "/register", "/settings", "/account", "/history", "/favorites", "/admin", "/workspace"],
       },
+      /* The crawlers below are refused outright. This is the polite half of
+         the measure: one that honours robots.txt stops here and costs us
+         nothing, and netlify/edge-functions/block-crawlers.ts turns away the
+         rest before they reach a server function.
+
+         Why it matters more than it reads: Netlify's free tier allows 125k
+         function invocations a month, and on this stack a page view that
+         misses the CDN is one of them. The site has 855 URLs. A crawler
+         walking the sitemap a few times a day spends the month in a week —
+         qrixtools.com served 503 `usage_exceeded` from 21 Nov 2026 for
+         exactly that reason, after September's firewall block failed to
+         survive the move off Vercel.
+
+         Search engines and answer engines are not here on purpose: Google,
+         Bing, Yandex, GPTBot, ClaudeBot and PerplexityBot are the traffic,
+         not the cost. The list is SEO-tool crawlers that index the web for
+         their own paid products, and dataset scrapers with no search product
+         behind them. Keep it in step with the edge function's BLOCKED list. */
+      {
+        userAgent: [
+          "AhrefsBot", "SemrushBot", "MJ12bot", "DotBot", "DataForSeoBot",
+          "BLEXBot", "Barkrowler", "serpstatbot", "ZoominfoBot", "SeekportBot",
+          "MegaIndex", "LinkdexBot", "Screaming Frog SEO Spider",
+          "Bytespider", "PetalBot", "ImagesiftBot", "Timpibot", "Omgili",
+          "Webzio", "Diffbot", "Scrapy",
+        ],
+        disallow: ["/"],
+      },
     ],
     sitemap: `${SITE_URL}/sitemap.xml`,
     host: SITE_URL,
