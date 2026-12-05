@@ -43,10 +43,22 @@ const BLOCKED = [
   "megaindex", "linkdexbot", "sitebulb", "screaming frog",
   // Dataset scrapers with no search product behind them.
   "bytespider", "petalbot", "imagesiftbot", "timpibot", "omgili",
-  "webzio", "diffbot", "scrapy", "python-requests", "go-http-client",
-  // Generic library user-agents; a real integration names itself.
-  "libwww-perl", "curl/", "wget/", "httpclient", "java/", "okhttp",
+  "webzio", "diffbot",
 ];
+
+/* Generic HTTP-library user-agents were on this list for one deploy and had
+ * to come off.
+ *
+ * "a real integration names itself" was wrong twice over. This site publishes
+ * an API — /api/v1, with keys in the api_keys table — and the clients people
+ * write against it are exactly curl, python-requests, okhttp, go-http-client
+ * and java. Blocking those user-agents did not stop a scraper, who edits one
+ * header; it only turned away the integrations the product is meant to have.
+ * Verified on the 5 Dec 2026 deploy: python-requests and okhttp both got 403
+ * from /api/health.
+ *
+ * /api/* is excluded from this function below for the same reason, so a
+ * future addition to the list cannot reach an API client either. */
 
 /** Everything here outranks the list above when both match. */
 const ALLOWED = [
@@ -91,6 +103,9 @@ export const config: Config = {
   // The refusal is pointless if it costs more than it saves, so the edge
   // function never runs for files the CDN serves without touching a server.
   excludedPath: [
+    // The public API is never user-agent filtered: its clients are HTTP
+    // libraries by definition.
+    "/api/*",
     "/_next/static/*",
     "/fonts/*",
     "/scenes/*",
