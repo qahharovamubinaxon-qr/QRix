@@ -62,6 +62,27 @@ export async function GET(req: Request) {
         </div>
       </div>
     ),
-    { ...SIZE }
+    {
+      ...SIZE,
+      /* Cache this hard.
+       *
+       * lib/seo.ts gives every page its own card as /api/og?t=<that page's
+       * title>, so 855 pages mean 855 distinct URLs through this route. Each
+       * one is a separate cache key, and without a cache-control header each
+       * is re-rendered every time a crawler or a chat app fetches a preview.
+       * On Netlify's free tier that is how a month's allowance disappears in
+       * three weeks — the site served 503 `usage_exceeded` from 21 Nov to 1
+       * Dec 2026.
+       *
+       * The output is a pure function of `t`, so a given URL can never need
+       * re-rendering: immutable is simply true here, and one year means each
+       * card is drawn once rather than once per fetch. Keeping the per-page
+       * title was the alternative to dropping it for a handful of generic
+       * images; this keeps the better card and removes the cost. */
+      headers: {
+        "cache-control": "public, max-age=31536000, s-maxage=31536000, immutable",
+        "netlify-cdn-cache-control": "public, durable, max-age=31536000, immutable",
+      },
+    }
   );
 }
